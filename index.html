@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>Speed_Key Temp Mail</title>
+    <style>
+        body { background: #050505; color: #00FFFF; font-family: 'Consolas', monospace; text-align: center; padding: 20px; }
+        .box { border: 2px solid #00FFFF; padding: 15px; margin: 10px 0; background: #111; border-radius: 5px; }
+        button { background: #008000; color: white; border: none; padding: 15px; width: 100%; margin: 5px 0; cursor: pointer; font-weight: bold; }
+        button.secondary { background: #A52A2A; }
+        #inbox { text-align: left; font-size: 14px; overflow-y: auto; max-height: 300px; }
+    </style>
+</head>
+<body>
+    <h2>[ SPEED_KEY MAIL ]</h2>
+    
+    <div class="box">
+        <p id="mail-addr">Click "Get New" to start</p>
+        <button onclick="copyMail()">COPY EMAIL</button>
+    </div>
+
+    <button onclick="generateMail()">GET NEW EMAIL</button>
+    <button class="secondary" onclick="checkInbox()">REFRESH INBOX</button>
+
+    <div class="box" id="inbox">
+        <h3>INBOX</h3>
+        <p>No messages yet...</p>
+    </div>
+
+    <script>
+        let currentEmail = "";
+        let user = "";
+        let domain = "";
+
+        async function generateMail() {
+            const resp = await fetch('https://www.1secmail.com/api/v1/?action=genEmailDeviceId');
+            const data = await resp.json();
+            currentEmail = data[0];
+            [user, domain] = currentEmail.split('@');
+            document.getElementById('mail-addr').innerText = currentEmail;
+        }
+
+        function copyMail() {
+            navigator.clipboard.writeText(currentEmail);
+            alert("Copied!");
+        }
+
+        async function checkInbox() {
+            if (!user) return;
+            const resp = await fetch(`https://www.1secmail.com/api/v1/?action=getMessages&login=${user}&domain=${domain}`);
+            const messages = await resp.json();
+            let html = "";
+            messages.forEach(msg => {
+                html += `<div style="border-bottom:1px solid #333; padding:5px;"><b>From:</b> ${msg.from}<br><b>Sub:</b> ${msg.subject}</div>`;
+            });
+            document.getElementById('inbox').innerHTML = html || "Inbox empty.";
+        }
+    </script>
+</body>
+</html>
